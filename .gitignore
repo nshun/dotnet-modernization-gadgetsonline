@@ -1,0 +1,56 @@
+## Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+## NuGet
+packages/
+*.nupkg
+*.snupkg
+
+## SQL Server files
+*.mdf
+*.ldf
+*.ndf
+
+## SQLite files
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Publish profiles
+*.pubxml
+*.publishproj
+
+## Web.config transforms
+Web.*.config
+!Web.config
+
+## Node modules (if any)
+node_modules/
+
+## Logs
+*.log
+
+## OS files
+.DS_Store
+Thumbs.db
