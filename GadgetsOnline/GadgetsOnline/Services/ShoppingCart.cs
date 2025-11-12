@@ -3,20 +3,26 @@ using System.Collections.Generic;
 using System.Linq;
 using GadgetsOnline.Models;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace GadgetsOnline.Services
 {
     public class ShoppingCart
     {
-        GadgetsOnlineEntities store = new GadgetsOnlineEntities();
-        string ShoppingCartId { get; set; }
+        private readonly GadgetsOnlineEntities store;
+        public string ShoppingCartId { get; set; }
 
         public const string CartSessionKey = "CartId";
 
-        public static ShoppingCart GetCart(HttpContext context)
+        public ShoppingCart(GadgetsOnlineEntities context)
         {
-            var cart = new ShoppingCart();
+            store = context;
+        }
+
+        public static ShoppingCart GetCart(HttpContext context, GadgetsOnlineEntities dbContext)
+        {
+            var cart = new ShoppingCart(dbContext);
             cart.ShoppingCartId = cart.GetCartId(context);
             return cart;
         }
@@ -124,11 +130,10 @@ namespace GadgetsOnline.Services
 
         public int GetCount()
         {
-            int? count = (from cartItems in store.Carts
-                          where cartItems.CartId == ShoppingCartId
-                          select (int?)cartItems.Count).Sum();
-
-            return count ?? 0;
+            return store.Carts
+                .Where(c => c.CartId == ShoppingCartId)
+                .AsEnumerable()
+                .Sum(c => c.Count);
         }
 
         internal int RemoveFromCart(int id)
@@ -161,16 +166,16 @@ namespace GadgetsOnline.Services
 
         public List<Cart> GetCartItems()
         {
-            return store.Carts.Where(cart => cart.CartId == ShoppingCartId).ToList();
+            return store.Carts.Include(c => c.Product).Where(cart => cart.CartId == ShoppingCartId).ToList();
         }
 
         public decimal GetTotal()
         {
-            decimal? total = (from cartItems in store.Carts
-                              where cartItems.CartId == ShoppingCartId
-                              select (int?)cartItems.Count * cartItems.Product.Price).Sum();
-            return total ?? decimal.Zero;
-
+            return store.Carts
+                .Include(c => c.Product)
+                .Where(c => c.CartId == ShoppingCartId)
+                .AsEnumerable()
+                .Sum(c => c.Count * c.Product.Price);
         }
     }
 

@@ -10,11 +10,15 @@ namespace GadgetsOnline.Controllers
 {
     public class HomeController : Controller
     {
-        Inventory inventory;        
+        private readonly Inventory inventory;
+
+        public HomeController(Inventory inventory)
+        {
+            this.inventory = inventory;
+        }
 
         public ActionResult Index()
-        {            
-            inventory = new Inventory();
+        {
             var products = inventory.GetBestSellers(6);
             return View(products);
         }

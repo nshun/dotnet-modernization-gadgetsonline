@@ -1,13 +1,13 @@
 ﻿using System.Collections.Generic;
-using System.Data.Entity;
-
+using System.Linq;
 
 namespace GadgetsOnline.Models
 {
-    public class GadgetsOnlineDBInitializer : DropCreateDatabaseIfModelChanges<GadgetsOnlineEntities>
+    public class GadgetsOnlineDBInitializer
     {
-        protected override void Seed(GadgetsOnlineEntities context)
+        public void SeedData(GadgetsOnlineEntities context)
         {
+            if (context.Categories.Any()) return;
             IList<Category> categories = new List<Category>
             {
                 new Category { Name = "Mobile Phones", Description = "Latest collection of Mobile Phones" } ,
@@ -17,7 +17,11 @@ namespace GadgetsOnline.Models
                 new Category { Name = "Accessories", Description = "USB Cables, Mobile chargers and Keyboards etc" } ,
             };
 
-            context.Categories.AddRange(categories);
+            foreach (var category in categories)
+            {
+                context.Categories.Add(category);
+            }
+            context.SaveChanges();
 
             IList<Product> products = new List<Product>
             {
@@ -36,9 +40,11 @@ namespace GadgetsOnline.Models
                 new Product{CategoryId=5,Name="Keyboard",Price=9.99M,ProductArtUrl="/Content/Images/placeholder.gif"},
 
             };
-            context.Products.AddRange(products);
-
-            base.Seed(context);
+            foreach (var product in products)
+            {
+                context.Products.Add(product);
+            }
+            context.SaveChanges();
         }
     }
 }

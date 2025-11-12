@@ -11,7 +11,12 @@ namespace GadgetsOnline.Controllers
 {
     public class StoreController : Controller
     {
-        Inventory inventory;
+        private readonly Inventory inventory;
+
+        public StoreController(Inventory inventory)
+        {
+            this.inventory = inventory;
+        }
 
         // GET: Store
         public ActionResult Index()
@@ -47,21 +52,18 @@ Then use this to call the view component from any view:
 https://docs.microsoft.com/en-us/aspnet/core/mvc/views/view-components?view=aspnetcore-3.1 */
         public ActionResult CategoryMenu()
         {
-            inventory = new Inventory();
             var categories = inventory.GetAllCategories();
             return PartialView(categories);
         }
 
         public ActionResult Browse(string category)
         {
-            inventory = new Inventory();
             var productModel = inventory.GetAllProductsInCategory(category);
             return View(productModel);
         }
 
         public ActionResult Details(int id)
         {
-            inventory = new Inventory();
             var album = inventory.GetProductById(id);
             return View(album);
         }

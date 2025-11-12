@@ -14,46 +14,46 @@ namespace GadgetsOnline.Controllers
 {
     public class ShoppingCartController : Controller
     {
+        private readonly Inventory inventory;
+        private readonly ShoppingCart shoppingCart;
 
-        Inventory inventory;
+        public ShoppingCartController(Inventory inventory, ShoppingCart shoppingCart)
+        {
+            this.inventory = inventory;
+            this.shoppingCart = shoppingCart;
+        }
 
         // GET: ShoppingCart
         public ActionResult Index()
         {
-            var cart = ShoppingCart.GetCart(this.HttpContext);
-            // Set up our ViewModel
+            shoppingCart.ShoppingCartId = shoppingCart.GetCartId(this.HttpContext);
             var viewModel = new ShoppingCartViewModel
             {
-                CartItems = cart.GetCartItems(),
-                CartTotal = cart.GetTotal()
+                CartItems = shoppingCart.GetCartItems(),
+                CartTotal = shoppingCart.GetTotal()
             };
-            // Return the view
             return View(viewModel);
         }
 
         public ActionResult AddToCart(int id)
-        {            
-            var cart = ShoppingCart.GetCart(this.HttpContext);
-            
-            cart.AddToCart(id);
-
-            // Go back to the main store page for more shopping
+        {
+            shoppingCart.ShoppingCartId = shoppingCart.GetCartId(this.HttpContext);
+            shoppingCart.AddToCart(id);
             return RedirectToAction("Index");
         }
 
         public ActionResult RemoveFromCart(int id)
         {
-            var cart = ShoppingCart.GetCart(this.HttpContext);
-            int itemCount = cart.RemoveFromCart(id);
-            inventory = new Inventory();
+            shoppingCart.ShoppingCartId = shoppingCart.GetCartId(this.HttpContext);
+            int itemCount = shoppingCart.RemoveFromCart(id);
             var productName = inventory.GetProductNameById(id);
 
             // Display the confirmation message
             var results = new ShoppingCartRemoveViewModel
             {
                 Message = HtmlEncoder.Default.Encode(productName) + " has been removed from your shopping cart.",
-                CartTotal = cart.GetTotal(),
-                CartCount = cart.GetCount(),
+                CartTotal = shoppingCart.GetTotal(),
+                CartCount = shoppingCart.GetCount(),
                 ItemCount = itemCount,
                 DeleteId = id
             };

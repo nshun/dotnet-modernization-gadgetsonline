@@ -9,14 +9,20 @@ namespace GadgetsOnline.Services
 {
     public class OrderProcessing
     {
-        GadgetsOnlineEntities store = new GadgetsOnlineEntities();
+        private readonly GadgetsOnlineEntities store;
+
+        public OrderProcessing(GadgetsOnlineEntities context)
+        {
+            store = context;
+        }
+
         internal bool ProcessOrder(Order order, HttpContext httpContext)
         {
             store.Orders.Add(order);
             store.SaveChanges();
 
             //Process the order
-            var cart = ShoppingCart.GetCart(httpContext);
+            var cart = ShoppingCart.GetCart(httpContext, store);
             cart.CreateOrder(order);
 
             return true;

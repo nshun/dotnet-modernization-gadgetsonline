@@ -13,14 +13,11 @@ namespace GadgetsOnline.Controllers
 {
     public class CheckoutController : Controller
     {
-        OrderProcessing orderProcessing;
-        private OrderProcessing GetOrderProcess()
+        private readonly OrderProcessing orderProcessing;
+
+        public CheckoutController(OrderProcessing orderProcessing)
         {
-            if (this.orderProcessing == null)
-            {
-                this.orderProcessing = new OrderProcessing();
-            }
-            return this.orderProcessing;
+            this.orderProcessing = orderProcessing;
         }
 
         // GET: Checkout
@@ -36,11 +33,8 @@ namespace GadgetsOnline.Controllers
         }
 
         [HttpPost]
-        public ActionResult AddressAndPayment(FormCollection values)
+        public ActionResult AddressAndPayment(Order order)
         {
-            var order = new Order();
-            /* Added by CTA: This updated method might require the parameters to be re-organized */
-TryUpdateModelAsync(order);
 
             try
             {
@@ -48,7 +42,7 @@ TryUpdateModelAsync(order);
                 order.Username = "Anonymous";
                 order.OrderDate = DateTime.Now;
 
-                bool result = GetOrderProcess().ProcessOrder(order, this.HttpContext);
+                bool result = orderProcessing.ProcessOrder(order, this.HttpContext);
 
                 return RedirectToAction("Complete",
                     new { id = order.OrderId });
